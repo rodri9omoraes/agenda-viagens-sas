@@ -649,7 +649,7 @@ body {
 .imagem-caderno .caderno-header .data-caderno {
   font-family: 'Century';
   font-size: 28px;
-  font-weight: bold; /* ou 600*/
+  font-weight: 600;
   color: #2e5a1e;
   font-style: italic;
   letter-spacing: 0.5px;
@@ -1030,46 +1030,89 @@ body {
 }
 
 .card-relatorio {
-  background: white;
-  border-radius: 12px;
-  padding: 25px;
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  background: #fdfbf7;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 4px 15px rgba(74, 107, 58, 0.08);
   transition: all 0.3s;
+  border: 1px solid #e0d7c0;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Detalhe decorativo no topo do card */
+.card-relatorio::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, #4a6b3a 0%, #6b8f5e 50%, #ccff00 100%);
 }
 
 .card-relatorio:hover {
   transform: translateY(-5px);
-  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+  box-shadow: 0 12px 30px rgba(74, 107, 58, 0.15);
 }
 
-.card-icon {
-  font-size: 48px;
-  margin-bottom: 15px;
+.card-icon-svg {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 18px;
+  background: linear-gradient(135deg, #e8f0e0 0%, #d4e4c8 100%);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.card-icon-svg svg {
+  width: 100%;
+  height: 100%;
 }
 
 .card-relatorio h3 {
-  color: #1e3a5f;
-  margin: 0 0 15px 0;
-  font-size: 18px;
+  color: #2e5a1e;
+  margin: 0 0 12px 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
 }
 
 .card-numero {
-  font-size: 48px;
+  font-size: 56px;
   font-weight: 800;
-  color: #28a745;
-  margin: 10px 0;
+  color: #4a6b3a;
+  margin: 8px 0;
+  line-height: 1;
+  letter-spacing: -1px;
 }
 
 .card-desc {
-  color: #6c757d;
-  font-size: 14px;
+  color: #8b7d6b;
+  font-size: 13px;
   margin: 0;
+  font-weight: 500;
 }
 
 .grafico-card {
   grid-column: span 2;
   height: 400px;
   position: relative;
+}
+
+.grafico-card h3 {
+  color: #2e5a1e;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 2px solid #e0d7c0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Responsivo */

@@ -26,6 +26,17 @@ function formatarDataBrasil(dataISO) {
   // Cria um objeto de data (mês começa em 0 no JavaScript, por isso "mes - 1")
   const dataObj = new Date(ano, mes - 1, dia);
   // Monta o texto final usando as listas acima
+  return `${diasSemana[dataObj.getDay()]}, ${dia} de ${meses[parseInt(mes) - 1]} de ${ano}`;
+}
+
+// FUNÇÃO Data com quebra (para a imagem PNG) - COM <br>
+function formatarDataBrasilQuebrada(dataISO) {
+  if (!dataISO) return '';
+  const [ano, mes, dia] = dataISO.split('-');
+  const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 
+                 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
+  const diasSemana = ['Domingo', 'Segunda-feira', 'Terça-feira', 'Quarta-feira', 'Quinta-feira', 'Sexta-feira', 'Sábado'];
+  const dataObj = new Date(ano, mes - 1, dia);
   return `${diasSemana[dataObj.getDay()]},<br>${dia} de ${meses[parseInt(mes) - 1]} de ${ano}`;
 }
 
@@ -982,7 +993,7 @@ async function gerarImagemDia() {
     }
 
     // Escreve a data no cabeçalho da imagem
-    document.getElementById('data-imagem').innerHTML = formatarDataBrasil(data);
+    document.getElementById('data-imagem').innerHTML = formatarDataBrasilQuebrada(data);
     
     // Preenche o conteúdo da imagem
     const conteudo = document.getElementById('conteudo-imagem');
@@ -1203,6 +1214,18 @@ function gerarGraficoMotoristas(viagensUnicas) {
   if (window.graficoMotoristas) {
     window.graficoMotoristas.destroy();
   }
+
+  // Paleta de cores para o gráfico
+  const paletaMotoristas = [
+    '#4a6b3a',
+    '#6b8f5e',
+    '#8fb57e',
+    '#ccff00',
+    '#e6c27a',
+    '#5b8fb9',
+    '#a88bc0',
+    '#d4b896'
+  ];
   
   // Cria novo gráfico
   window.graficoMotoristas = new Chart(ctx, {
@@ -1212,10 +1235,8 @@ function gerarGraficoMotoristas(viagensUnicas) {
       datasets: [{
         label: 'Viagens',
         data: dados,
-        backgroundColor: [
-          '#28a745', '#007bff', '#dc3545', '#ffc107', 
-          '#17a2b8', '#6f42c1', '#fd7e14', '#20c997'
-        ],
+        backgroundColor: paletaMotoristas,
+        borderRadius: 6,
         borderWidth: 0
       }]
     },
@@ -1223,16 +1244,16 @@ function gerarGraficoMotoristas(viagensUnicas) {
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: {
-          display: false
-        }
+        legend: { display: false }
       },
       scales: {
         y: {
           beginAtZero: true,
-          ticks: {
-            stepSize: 1
-          }
+          ticks: { stepSize: 1 },
+          grid: { color: 'rgba(224, 215, 192, 0.3)' }
+        },
+        x: {
+          grid: { display: false }
         }
       }
     }
@@ -1263,6 +1284,12 @@ function gerarGraficoDestinos(viagensUnicas) {
   if (window.graficoDestinos) {
     window.graficoDestinos.destroy();
   }
+
+  const paletaDestinos = [
+    '#4a6b3a', '#6b8f5e', '#8fb57e', '#ccff00',
+    '#e6c27a', '#d4b896', '#5b8fb9', '#7ba8cc',
+    '#a88bc0', '#c9a8d4', '#d47a6b', '#e8a87c'
+  ];
   
   // Cria gráfico de pizza
   window.graficoDestinos = new Chart(ctx, {
@@ -1271,13 +1298,9 @@ function gerarGraficoDestinos(viagensUnicas) {
       labels: labels,
       datasets: [{
         data: dados,
-        backgroundColor: [
-          '#28a745', '#007bff', '#dc3545', '#ffc107', 
-          '#17a2b8', '#6f42c1', '#fd7e14', '#20c997',
-          '#e83e8c', '#6610f2', '#20c997', '#fd7e14'
-        ],
-        borderWidth: 2,
-        borderColor: '#fff'
+        backgroundColor: paletaDestinos,
+        borderWidth: 3,
+        borderColor: '#fdfbf7'
       }]
     },
     options: {
@@ -1287,10 +1310,10 @@ function gerarGraficoDestinos(viagensUnicas) {
         legend: {
           position: 'right',
           labels: {
-            boxWidth: 12,
-            font: {
-              size: 11
-            }
+            boxWidth: 14,
+            padding: 12,
+            font: { size: 12, family: "'Segoe UI', sans-serif" },
+            color: '#2e5a1e'
           }
         }
       }
