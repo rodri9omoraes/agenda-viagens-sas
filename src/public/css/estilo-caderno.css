@@ -804,6 +804,127 @@ body {
 /* =========================================================================== */
 /* MODAL DE ALERTA - ESTILO CONFIRM */
 
+.modal-lista {
+  max-width: 850px;
+}
+
+.filtro-lista {
+  margin-bottom: 15px;
+}
+
+.filtro-lista input {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 15px;
+  border: 1px solid #d4c9a8;
+  border-radius: 10px;
+  background: #f5f0e1;
+  font-family: inherit;
+}
+
+.filtro-lista input:focus {
+  outline: none;
+  background: #fff;
+  border-color: #4a6b3a;
+  box-shadow: 0 0 0 4px rgba(74, 107, 58, 0.15);
+}
+
+.contador-lista {
+  color: #2e5a1e;
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 15px;
+  padding: 10px 14px;
+  background: #e8f0e0;
+  border-radius: 8px;
+  border-left: 4px solid #4a6b3e;
+}
+
+.lista-viagens-modal {
+  max-height: 50vh;
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+.item-lista-viagem {
+  background: #fdfbf7;
+  border: 1px solid #e0d7c0;
+  border-left: 4px solid #ccff00;
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 12px;
+  transition: all 0.2s;
+}
+
+.item-lista-viagem:hover {
+  box-shadow: 0 4px 12px rgba(74, 107, 58, 0.12);
+  transform: translateX(4px);
+}
+
+.item-lista-viagem.cancelada-item {
+  border-left-color: #dc3545;
+  opacity: 0.75;
+}
+
+.item-lista-viagem.realizada-item {
+  border-left-color: #28a745;
+}
+
+.item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.item-destino {
+  font-size: 16px;
+  font-weight: 700;
+  color: #2e5a1e;
+}
+
+.item-data {
+  font-size: 13px;
+  color: #6b8f5e;
+  font-weight: 600;
+  background: #e8f0e0;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.item-motorista {
+  font-size: 13px;
+  color: #4a6b3a;
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+
+.item-passageiros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.passageiro-tag {
+  background: #f5f0e1;
+  border: 1px solid #d4c9a8;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: 12px;
+  color: #1e3a5f;
+  font-weight: 500;
+}
+
+.lista-vazia {
+  text-align: center;
+  padding: 40px 20px;
+  color: #8b7d6b;
+  font-size: 15px;
+}
+
 .modal-alerta-custom {
   display: none;
   position: fixed;
@@ -1097,9 +1218,21 @@ body {
   font-weight: 500;
 }
 
+.card-clicavel {
+  cursor: pointer;
+}
+
+.card-hint {
+  color: #8b7d6b;
+  font-size: 12px;
+  margin: 12px 0 0 0;
+  font-style: italic;
+  opacity: 0.7;
+}
+
 .grafico-card {
   grid-column: span 2;
-  height: 400px;
+  height: 520px;
   position: relative;
 }
 

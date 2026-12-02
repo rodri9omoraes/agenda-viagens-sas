@@ -1308,7 +1308,7 @@ function gerarGraficoDestinos(viagensUnicas) {
       maintainAspectRatio: false,
       plugins: {
         legend: {
-          position: 'right',
+          position: 'bottom',
           labels: {
             boxWidth: 14,
             padding: 12,
@@ -1319,6 +1319,128 @@ function gerarGraficoDestinos(viagensUnicas) {
       }
     }
   });
+}
+
+// ====================================================================================
+// LISTA DE VIAGENS POR STATUS (modal dos cards de relatório)
+// ====================================================================================
+
+// Guarda a lista completa para o filtro não precisar rebuscar
+let listaViagensAtual = [];
+
+// Abre o modal com a lista de viagens do status escolhido
+async function abrirListaViagens(status) {
+  const modal = document.getElementById('modalListaViagens');
+  const titulo = document.getElementById('titulo-lista-viagens');
+  const filtro = document.getElementById('filtro-viagens');
+
+
+  // Título dinâmico
+  if (status === 'realizada') {
+    titulo.textContent = '✅ Viagens Realizadas';
+  } else {
+    titulo.textContent = '📅 Viagens Agendadas'
+  }
+
+  filtro.value = '';
+
+  try {
+    // Busca todas as viagens
+    const response = await fetch(`${API_URL}/viagens`);
+    if (!response.ok) throw new Error(`Erro HTTP: ${response.status}`);
+
+    const viagens = await response.json();
+    const anoAtual = new Date().getFullYear();
+
+    // Filtra do ano atual
+    const viagensAno = viagens.filter(v => {
+      if (!v.data_viagem) return false;
+      return new Date(v.data_viagem).getFullYear() === anoAtual;
+    });
+
+    // Agrupa em viagens únicas
+    const gruposUnicos = agruparViagensUnicas(viagensAno);
+
+    // Filtra pelo status final do grupo
+    listaViagensAtual = gruposUnicos.filter(g => getStatusFinalGrupo(g) === status);
+
+    renderizarListaViagens(listaViagensAtual);
+    modal.style.display = 'block';
+
+  } catch (error) {
+      console.error('Erro ao carregar lista:', error);
+      notificar('Erro ao carregar lista de viagens: ' + error.message, 'erro');
+  }
+}
+
+// Renderiza a lista de grupos no modal
+function renderizarListaViagens(grupos) {
+  const container = document.getElementById('lista-viagens-modal');
+  const contador = document.getElementById('contador-lista');
+
+  contador.textContent = `${grupos.length} viagem(ns) ${grupos.length === 1 ? 'encontrada' : 'encontradas'}`;
+
+  if (grupos.length === 0) {
+    container.innerHTML = '<div class="lista-vazia">Nenhuma viagem encontrada com esse filtro.</div>';
+    return;
+  }
+
+  // Ordena por data (mais recente primeiro)
+  const ordenados = [...grupos].sort((a, b) => b.data.localeCompare(a.data));
+
+  container.innerHTML = ordenados.map(g => {
+    const classeStatus = g.status === 'cancelada' ? 'cancelada-item' : (g.status === 'realizada' ? 'realizada-item' : '');
+    const passageirosTags = g.passageiros.map(p => `<span class="passageiro-tag">👤 ${p.nome_pessoa}</span>`).join('');
+
+    return `
+      <div class="item-lista-viagem ${classeStatus}">
+        <div class="item-header">
+          <span class="item-destino">🏙️ ${g.cidade || 'Sem destino'}</span>
+          <span class="item-data">📅 ${formatarDataBrasil(g.data)}</span>
+        </div>
+        <div class="item-passageiros">${passageirosTags}</div>
+        
+        ${g.endereco ? `<div class="item-motorista">📌 Endereço: ${g.endereco}</div>` : ''}
+        ${g.motorista ? `<div class="item-motorista">🚗 Motorista: ${g.motorista}</div>` : ''}
+      </div>
+    `;
+  }).join('');
+}
+
+// Filtra a lista em tempo real (sem rebuscar do servidor)
+function filtrarListaViagens() {
+  const termo = document.getElementById('filtro-viagens').value.toLowerCase().trim();
+
+  if (!termo) {
+    renderizarListaViagens(listaViagensAtual);
+    return;
+  }
+
+  const filtrados = listaViagensAtual.filter(g => {
+    // Busca na cidade, motorista, data e nos nomes dos passageiros
+    const cidade = (g.cidade || '').toLowerCase();
+    const motorista = (g.motorista || '').toLowerCase();
+    const data = (g.data || '').toLowerCase();
+    const nomes = g.passageiros.map(p => (p.nome_pessoa || '').toLowerCase()).join(' ');
+
+    return cidade.includes(termo) ||
+           motorista.includes(termo) ||
+           data.includes(termo) ||
+           nomes.includes(termo);
+  });
+
+  renderizarListaViagens(filtrados);
+}
+
+// Fecha o modal de lista
+function fecharModalLista() {
+  const modal = document.getElementById('modalListaViagens');
+  if (modal) modal.style.display = 'none';
+}
+
+// Fecha clicando no fundo escuro
+function fecharModalListaSeForFundo(event) {
+  if (event.target.id === 'modalListaViagens') fecharModalLista();
 }
 
 // ====================================================================================
