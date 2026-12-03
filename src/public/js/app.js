@@ -203,6 +203,7 @@ function renderizarViagensAgrupadas(viagens) {
         ${p.telefone1 ? `<div class="viagem-info"> ${p.telefone1}${p.telefone2 ? ` | ${p.telefone2}` : ''}</div>` : ''}
         ${p.observacoes ? `<div class="viagem-info">📝 ${p.observacoes}</div>` : ''}
         ${p.quem_autorizou ? `<div class="viagem-autorizado" style="font-size: 12px; color: #999; margin-top: 8px;">Autorizado por: ${p.quem_autorizou}</div>` : ''}
+        
         <div class="grupo-acoes">
           <button class="btn btn-secondary" onclick="editarViagem(${p.id})">✏️ Editar</button>
           ${p.status !== 'cancelada' ? `<button class="btn btn-danger" onclick="cancelarViagem(${p.id})">❌ Cancelar</button>` : ''}
