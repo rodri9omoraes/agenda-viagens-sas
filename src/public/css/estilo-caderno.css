@@ -1246,8 +1246,9 @@ body {
 
 .grafico-card {
   grid-column: span 2;
-  height: 520px;
-  position: relative;
+  padding: 25px 28px;
+  display: flex;
+  flex-direction: column;
 }
 
 .grafico-card h3 {
@@ -1260,6 +1261,97 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+}
+
+.canvas-wrapper {
+  height: 380px;
+  position: relative;
+  flex-shrink: 0;
+}
+
+/* ============================================ */
+/* CARD DE DESTINO - layout lado a lado */
+/* ============================================ */
+.conteudo-donut {
+  display: flex;
+  align-items: flex-start;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+/* Coluna do gráfico*/
+.conteudo-donut .canvas-wrapper {
+  flex: 1 1 320px;
+  max-width: 420px;
+  height: 360px;
+  position: relative;
+  margin: 0 auto;
+}
+
+/* Coluna da legenda: grade de 2 colunas */
+.legenda-customizada {
+  flex: 1 1 380px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px 18px;
+  align-content: start;
+  max-height: 360px;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.legenda-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #2e5a1e;
+  font-weight: 500;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: background 0.2s;
+  background: #f5f0e1;
+  border: 1px solid #e0d7c0;
+}
+
+.legenda-item:hover {
+  background: #e8f0e0;
+  border-color: #6b8f5e;
+}
+
+.legenda-cor {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.legenda-valor {
+  color: #8b7d6b;
+  font-weight: 700;
+  font-size: 12px;
+  margin-left: auto;
+}
+
+.legenda-customizada::-webkit-scrollbar {
+  width: 6px;
+}
+
+.legenda-customizada::-webkit-scrollbar-thumb {
+  background: #d4c9a8;
+  border-radius: 3px;
+}
+
+@media (max-width: 900px) {
+  .conteudo-donut {
+    flex-direction: column;
+    align-items: center;
+  }
+  .legenda-customizada {
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
 }
 
 /* Responsivo */

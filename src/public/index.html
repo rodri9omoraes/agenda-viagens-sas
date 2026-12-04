@@ -101,13 +101,21 @@
       <div class="grid-relatorios">
         <div class="card-relatorio grafico-card">
           <h3>🚗 Viagens por Motorista</h3>
-          <canvas id="grafico-motoristas"></canvas>
+          <div class="canvas-wrapper">
+            <canvas id="grafico-motoristas"></canvas>
+          </div>
         </div>
 
         <div class="card-relatorio grafico-card">
           <h3>🏙️ Viagens por Destino</h3>
-          <canvas id="grafico-destinos"></canvas>
+          <div class="conteudo-donut">
+            <div class="canvas-wraper">
+              <canvas id="grafico-destinos"></canvas>
+            </div>
+            <div id="legenda-destinos" class="legenda-customizada"></div>
+          </div>
         </div>
+        
       </div>
     </div>
   </div>

@@ -1278,21 +1278,24 @@ function gerarGraficoDestinos(viagensUnicas) {
     }
   });
   
-  // Prepara dados
+  // Ordena do maior para o menor
   const ordenado = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
   const labels = ordenado.map(item => item[0]);
   const dados = ordenado.map(item => item[1]);
-  
+
   // Destrói gráfico anterior
   if (window.graficoDestinos) {
     window.graficoDestinos.destroy();
   }
-
+  
   const paletaDestinos = [
     '#4a6b3a', '#6b8f5e', '#8fb57e',
     '#e6c27a', '#d4b896', '#5b8fb9', '#7ba8cc',
     '#a88bc0', '#c9a8d4', '#d47a6b', '#e8a87c', '#ccff00'
   ];
+
+  //Repete a paleta se houver mais destinos que cores
+  const cores = labels.map((_, i) => paletaDestinos[i % paletaDestinos.length]);
   
   // Cria gráfico de pizza
   window.graficoDestinos = new Chart(ctx, {
@@ -1301,7 +1304,7 @@ function gerarGraficoDestinos(viagensUnicas) {
       labels: labels,
       datasets: [{
         data: dados,
-        backgroundColor: paletaDestinos,
+        backgroundColor: cores,
         borderWidth: 3,
         borderColor: '#fdfbf7'
       }]
@@ -1311,17 +1314,45 @@ function gerarGraficoDestinos(viagensUnicas) {
       maintainAspectRatio: false,
       plugins: {
         legend: {
-          position: 'bottom',
-          labels: {
-            boxWidth: 14,
-            padding: 12,
-            font: { size: 12, family: "'Segoe UI', sans-serif" },
-            color: '#2e5a1e'
+          display: false
+        },
+        tooltip: {
+          callbacks: {
+            label: function(context) {
+              const total = context.dataset.data.reduce((a, b) => a + b, 0);
+              const valor = context.parsed;
+              const pct = ((valor / total) * 100).toFixed(1);
+              return ` ${context.label}: ${valor} viagem(ns) (${pct}%)`;
+            }
           }
         }
       }
     }
   });
+
+  // Cria o container da legenda se não existir (solução robusta)
+  let legendaContainer = document.getElementById('legenda-destinos');
+  if (!legendaContainer) {
+    legendaContainer = document.createElement('div');
+    legendaContainer.id = 'legenda-destinos';
+    legendaContainer.className = 'legenda-customizada';
+    const wrapper = document.querySelector('.conteudo-donut');
+    if (wrapper) {
+      wrapper.appendChild(legendaContainer);
+    } else {
+      canvas.parentElement.appendChild(legendaContainer);
+    }
+  }
+  
+  // Renderiza a legenda HTML customizada
+  const totalViagens = dados.reduce((a, b) => a + b, 0);
+  legendaContainer.innerHTML = labels.map((label, i) => `
+    <div class="legenda-item" title="${label}">
+      <span class="legenda-cor" style="background: ${cores[i]};"></span>
+      <span>${label}</span>
+      <span class="legenda-valor">${dados[i]} (${((dados[i]/totalViagens)*100).toFixed(1)}%)</span>
+    </div>
+  `).join('');
 }
 
 // ====================================================================================
