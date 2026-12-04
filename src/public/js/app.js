@@ -1168,6 +1168,10 @@ async function atualizarRelatorios() {
     if (elPendentes) elPendentes.textContent = pendentes;
     if (elAnoAtual) elAnoAtual.textContent = anoAtual;
     
+    // Gera gráficos (excluindo grupos 100% cancelados)
+    const viagensUnicasVisiveis = viagensUnicas.filter(g => getStatusFinalGrupo(g) !== 'cancelada');
+    console.log('Viagens visíveis nos gráficos:', viagensUnicasVisiveis.length);
+    
     // Gera gráficos (com verificação se os elementos existem)
     const canvasMotoristas = document.getElementById('grafico-motoristas');
     const canvasDestinos = document.getElementById('grafico-destinos');
@@ -1245,6 +1249,16 @@ function gerarGraficoMotoristas(viagensUnicas) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      onClick: (event, elements, chart) => {
+        if (elements.length > 0) {
+          const index = elements[0].index;
+          const label = chart.data.labels[index];
+          abrirListaViagensPorMotorista(label);
+        }
+      },
+      onHover: (event, elements) => {
+        event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+      },
       plugins: {
         legend: { display: false }
       },
@@ -1262,19 +1276,19 @@ function gerarGraficoMotoristas(viagensUnicas) {
   });
 }
 
-// Gráfico de Viagens por Destino
+// Gráfico de Viagens por Destino (só cidade, sem local)
 function gerarGraficoDestinos(viagensUnicas) {
   const canvas = document.getElementById('grafico-destinos');
   if (!canvas) return;
   
   const ctx = canvas.getContext('2d');
   
-  // Conta viagens por destino (cidade + local)
+  // Conta viagens por CIDADE (sem local)
   const contagem = {};
   viagensUnicas.forEach(v => {
-    const destino = `${v.cidade || ''} - ${v.local || ''}`.trim();
-    if (destino && destino !== '-') {
-      contagem[destino] = (contagem[destino] || 0) + 1;
+    const cidade = (v.cidade || '').trim();
+    if (cidade) {
+      contagem[cidade] = (contagem[cidade] || 0) + 1;
     }
   });
   
@@ -1283,7 +1297,6 @@ function gerarGraficoDestinos(viagensUnicas) {
   const labels = ordenado.map(item => item[0]);
   const dados = ordenado.map(item => item[1]);
 
-  // Destrói gráfico anterior
   if (window.graficoDestinos) {
     window.graficoDestinos.destroy();
   }
@@ -1294,10 +1307,8 @@ function gerarGraficoDestinos(viagensUnicas) {
     '#a88bc0', '#c9a8d4', '#d47a6b', '#e8a87c', '#ccff00'
   ];
 
-  //Repete a paleta se houver mais destinos que cores
   const cores = labels.map((_, i) => paletaDestinos[i % paletaDestinos.length]);
   
-  // Cria gráfico de pizza
   window.graficoDestinos = new Chart(ctx, {
     type: 'doughnut',
     data: {
@@ -1312,17 +1323,25 @@ function gerarGraficoDestinos(viagensUnicas) {
     options: {
       responsive: true,
       maintainAspectRatio: false,
+      onClick: (event, elements, chart) => {
+        if (elements.length > 0) {
+          const index = elements[0].index;
+          const label = chart.data.labels[index];
+          abrirListaViagensPorDestino(label);
+        }
+      },
+      onHover: (event, elements) => {
+        event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+      },
       plugins: {
-        legend: {
-          display: false
-        },
+        legend: { display: false },
         tooltip: {
           callbacks: {
             label: function(context) {
               const total = context.dataset.data.reduce((a, b) => a + b, 0);
               const valor = context.parsed;
               const pct = ((valor / total) * 100).toFixed(1);
-              return ` ${context.label}: ${valor} viagem(ns) (${pct}%)`;
+              return ` ${context.label}: ${valor} viagem(ns) (${pct}%) — clique para detalhes`;
             }
           }
         }
@@ -1330,7 +1349,7 @@ function gerarGraficoDestinos(viagensUnicas) {
     }
   });
 
-  // Cria o container da legenda se não existir (solução robusta)
+  // Container da legenda
   let legendaContainer = document.getElementById('legenda-destinos');
   if (!legendaContainer) {
     legendaContainer = document.createElement('div');
@@ -1344,15 +1363,23 @@ function gerarGraficoDestinos(viagensUnicas) {
     }
   }
   
-  // Renderiza a legenda HTML customizada
+  // Legenda HTML (só cidade)
   const totalViagens = dados.reduce((a, b) => a + b, 0);
   legendaContainer.innerHTML = labels.map((label, i) => `
-    <div class="legenda-item" title="${label}">
+    <div class="legenda-item legenda-clicavel" data-destino="${label.replace(/"/g, '&quot;')}">
       <span class="legenda-cor" style="background: ${cores[i]};"></span>
       <span>${label}</span>
       <span class="legenda-valor">${dados[i]} (${((dados[i]/totalViagens)*100).toFixed(1)}%)</span>
     </div>
   `).join('');
+
+  if (!legendaContainer.dataset.listenerAttached) {
+    legendaContainer.addEventListener('click', (e) => {
+      const item = e.target.closest('.legenda-item[data-destino]');
+      if (item) abrirListaViagensPorDestino(item.dataset.destino);
+    });
+    legendaContainer.dataset.listenerAttached = 'true';
+  }
 }
 
 // ====================================================================================
@@ -1362,49 +1389,59 @@ function gerarGraficoDestinos(viagensUnicas) {
 // Guarda a lista completa para o filtro não precisar rebuscar
 let listaViagensAtual = [];
 
-// Abre o modal com a lista de viagens do status escolhido
-async function abrirListaViagens(status) {
+// Abre o modal com a lista de viagens filtrada
+async function abrirListaViagensGenerica(filtroFn, tituloModal) {
   const modal = document.getElementById('modalListaViagens');
   const titulo = document.getElementById('titulo-lista-viagens');
   const filtro = document.getElementById('filtro-viagens');
 
-
-  // Título dinâmico
-  if (status === 'realizada') {
-    titulo.textContent = '✅ Viagens Realizadas';
-  } else {
-    titulo.textContent = '📅 Viagens Agendadas'
-  }
-
+  titulo.textContent = tituloModal;
   filtro.value = '';
 
   try {
-    // Busca todas as viagens
-    const response = await fetch(`${API_URL}/viagens`);
+    const response = await fetch(`${API_URL}/viagens`);  // ✅ corrigido "reponse"
     if (!response.ok) throw new Error(`Erro HTTP: ${response.status}`);
 
     const viagens = await response.json();
     const anoAtual = new Date().getFullYear();
 
-    // Filtra do ano atual
     const viagensAno = viagens.filter(v => {
       if (!v.data_viagem) return false;
       return new Date(v.data_viagem).getFullYear() === anoAtual;
     });
 
-    // Agrupa em viagens únicas
-    const gruposUnicos = agruparViagensUnicas(viagensAno);
-
-    // Filtra pelo status final do grupo
-    listaViagensAtual = gruposUnicos.filter(g => getStatusFinalGrupo(g) === status);
+    const gruposUnicos = agruparViagensUnicas(viagensAno);  // ✅ corrigido "grupoUnicos"
+    listaViagensAtual = gruposUnicos.filter(filtroFn);
 
     renderizarListaViagens(listaViagensAtual);
     modal.style.display = 'block';
-
+    
   } catch (error) {
-      console.error('Erro ao carregar lista:', error);
-      notificar('Erro ao carregar lista de viagens: ' + error.message, 'erro');
+    console.error('Erro ao carregar lista:', error);
+    notificar('Erro ao carregar lista de viagens: ' + error.message, 'erro');
   }
+}
+
+// Wrapper 1: por status (cards de estatística)
+function abrirListaViagens(status) {
+  const titulo = status === 'realizada' ? '✅ Viagens Realizadas' : '📅 Viagens Agendadas';
+  return abrirListaViagensGenerica(g => getStatusFinalGrupo(g) === status, titulo);
+}
+
+// Wrapper 2: por cidade (pizza ou legenda) — agora compara só a cidade
+function abrirListaViagensPorDestino(cidade) {
+  return abrirListaViagensGenerica(
+    g => (g.cidade || '').trim() === cidade,
+    `🏙️ Viagens para: ${cidade}`
+  );
+}
+
+// Wrapper 3: por motorista (barra)
+function abrirListaViagensPorMotorista(motorista) {
+  return abrirListaViagensGenerica(
+    g => g.motorista === motorista,
+    `🚗 Viagens do Motorista: ${motorista}`
+  );
 }
 
 // Renderiza a lista de grupos no modal
