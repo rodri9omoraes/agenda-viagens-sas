@@ -1207,9 +1207,10 @@ function gerarGraficoMotoristas(viagensUnicas) {
     }
   });
   
-  // Prepara dados para o gráfico
-  const labels = Object.keys(contagem);
-  const dados = Object.values(contagem);
+  // Prepara dados para o gráfico, Ordena do maior para o menor
+  const ordenado = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
+  const labels = ordenado.map(item => item[0]);
+  const dados = ordenado.map(item => item[1]);
   
   // Destrói gráfico anterior se existir
   if (window.graficoMotoristas) {
@@ -1221,11 +1222,11 @@ function gerarGraficoMotoristas(viagensUnicas) {
     '#4a6b3a',
     '#6b8f5e',
     '#8fb57e',
-    '#ccff00',
+    '#d4b896',
     '#e6c27a',
     '#5b8fb9',
     '#a88bc0',
-    '#d4b896'
+    '#ccff00'
   ];
   
   // Cria novo gráfico
@@ -1278,8 +1279,9 @@ function gerarGraficoDestinos(viagensUnicas) {
   });
   
   // Prepara dados
-  const labels = Object.keys(contagem);
-  const dados = Object.values(contagem);
+  const ordenado = Object.entries(contagem).sort((a, b) => b[1] - a[1]);
+  const labels = ordenado.map(item => item[0]);
+  const dados = ordenado.map(item => item[1]);
   
   // Destrói gráfico anterior
   if (window.graficoDestinos) {
@@ -1287,9 +1289,9 @@ function gerarGraficoDestinos(viagensUnicas) {
   }
 
   const paletaDestinos = [
-    '#4a6b3a', '#6b8f5e', '#8fb57e', '#ccff00',
+    '#4a6b3a', '#6b8f5e', '#8fb57e',
     '#e6c27a', '#d4b896', '#5b8fb9', '#7ba8cc',
-    '#a88bc0', '#c9a8d4', '#d47a6b', '#e8a87c'
+    '#a88bc0', '#c9a8d4', '#d47a6b', '#e8a87c', '#ccff00'
   ];
   
   // Cria gráfico de pizza

@@ -422,6 +422,20 @@ body {
   font-weight: 500;
 }
 
+/* Autorizado por - tela principal */
+.viagem-autorizado {
+  font-size: 12px;
+  color: #8b7d6b;
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px dashed #d4c9a8;
+  font-style: italic;
+}
+
+.viagem-autorizado strong {
+  color: #6b8f5e;
+}
+
 /* Container do passageiro com layout flex */
 .passageiro-item {
   padding: 18px;
